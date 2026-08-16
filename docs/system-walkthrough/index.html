@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MES Flow Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>MES Flow Visualizer</h1>
+    <div class="meta">
+      generated <span id="generated-at">—</span>
+      · commit <code id="git-commit">—</code>
+    </div>
+  </header>
+  <main>
+    <aside id="scenario-picker">
+      <h2>Сценарії</h2>
+      <div id="scenario-picker-content"></div>
+    </aside>
+    <section id="detail">
+      <div id="swim-lane"></div>
+      <h2 id="step-title">—</h2>
+      <div class="step-meta" id="step-meta"></div>
+      <div class="tabs" id="tab-bar"></div>
+      <div class="tab-panel active" id="tab-content"></div>
+      <div class="side-effects">
+        <h3>Side effects</h3>
+        <ul id="side-effects-list"></ul>
+      </div>
+    </section>
+  </main>
+  <script src="mermaid.min.js"></script>
+  <script>
+    if (window.mermaid && window.mermaid.initialize) {
+      window.mermaid.initialize({
+        startOnLoad: false,
+        theme: 'dark',
+        themeVariables: {
+          background: '#0d0d0d',
+          primaryColor: '#1f1f1f',
+          primaryTextColor: '#e0e0e0',
+          lineColor: '#aeea00',
+          fontFamily: 'JetBrains Mono, monospace',
+        },
+        sequence: { useMaxWidth: true, mirrorActors: false },
+        flowchart: { useMaxWidth: true },
+        securityLevel: 'loose',
+      });
+    }
+  </script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

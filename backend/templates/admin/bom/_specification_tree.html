@@ -1,0 +1,126 @@
+{% load i18n %}
+
+{# Project filter #}
+<form method="get"
+      class="flex flex-col gap-2 mb-4 lg:flex-row lg:items-center lg:flex-wrap lg:p-2 bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 rounded-default shadow-xs">
+  <input type="hidden" name="view" value="specification">
+  <select name="project"
+          class="appearance-none bg-white border border-base-200 dark:bg-base-900 dark:border-base-700 dark:text-font-default-dark font-medium px-2 h-[34px] rounded-default shadow-xs text-sm focus:outline-2 focus:-outline-offset-2 focus:outline-primary-600">
+    <option value="">Усі проєкти</option>
+    {% for p in projects %}
+      <option value="{{ p.id }}" {% if project_id_filter == p.id|stringformat:"s" %}selected{% endif %}>
+        {{ p.code }} — {{ p.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <button type="submit"
+          class="bg-primary-600 flex flex-row font-medium gap-1 items-center h-[34px] px-3 rounded-default text-white text-sm hover:bg-primary-700">
+    Застосувати
+  </button>
+  {% if project_id_filter %}
+    <a href="?view=specification"
+       class="border border-base-200 dark:border-base-700 flex flex-row font-medium gap-1 h-[34px] items-center px-2 rounded-default text-sm hover:text-primary-600 dark:hover:bg-base-900 dark:hover:text-primary-500">
+      <span class="material-symbols-outlined" style="font-size: 18px;">filter_list_off</span>
+      Скинути
+    </a>
+  {% endif %}
+</form>
+
+{% if spec_sections %}
+  {% for section in spec_sections %}
+    {% if spec_sections|length > 1 %}
+      <h2 class="text-sm font-semibold mt-5 mb-2 text-font-important-light dark:text-font-important-dark flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary-600 dark:text-primary-500" style="font-size: 18px;">folder_managed</span>
+        {{ section.project.code }} — {{ section.project.name }}
+        <span class="text-xs font-normal text-font-subtle-light dark:text-font-subtle-dark">
+          ({{ section.total_assemblies }} марок)
+        </span>
+      </h2>
+    {% endif %}
+
+    <div class="bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 rounded-default shadow-xs overflow-hidden mb-4">
+      {% if section.roots %}
+        {% comment %}
+        Section header with expand/collapse buttons. The buttons dispatch
+        custom events `spec-expand-all` / `spec-collapse-all` that each
+        per-node Alpine controller listens to via x-on:*.window.
+        {% endcomment %}
+        <div class="px-3 py-1.5 border-b border-base-200 dark:border-base-700 bg-base-50 dark:bg-base-800 flex flex-wrap gap-2 items-center text-xs">
+          <button type="button"
+                  x-on:click="$dispatch('spec-expand-all')"
+                  class="border border-base-200 dark:border-base-700 flex flex-row font-medium gap-1 items-center px-2 py-1 rounded-default text-font-default-light dark:text-font-default-dark hover:text-primary-600 hover:border-primary-300 dark:hover:bg-base-800 dark:hover:text-primary-500 dark:hover:border-primary-700">
+            <span class="material-symbols-outlined" style="font-size: 14px;">unfold_more</span>
+            Розгорнути все
+          </button>
+          <button type="button"
+                  x-on:click="$dispatch('spec-collapse-all')"
+                  class="border border-base-200 dark:border-base-700 flex flex-row font-medium gap-1 items-center px-2 py-1 rounded-default text-font-default-light dark:text-font-default-dark hover:text-primary-600 hover:border-primary-300 dark:hover:bg-base-800 dark:hover:text-primary-500 dark:hover:border-primary-700">
+            <span class="material-symbols-outlined" style="font-size: 14px;">unfold_less</span>
+            Згорнути все
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div style="min-width: 920px; width: 100%;">
+            <div class="items-center px-4 py-2 text-xs uppercase tracking-wide font-semibold text-font-default-light dark:text-font-default-dark border-b border-base-200 dark:border-base-700"
+                 style="display: grid; grid-template-columns: 32px 24px minmax(0, 1fr) 96px 96px 112px 112px 128px; column-gap: 16px;">
+              <span></span>
+              <span></span>
+              <span>Найменування</span>
+              <span class="text-right">К-сть/од</span>
+              <span class="text-right">Всього</span>
+              <span class="text-right">Маса/од, кг</span>
+              <span class="text-right">Креслення</span>
+              <span></span>
+            </div>
+            {% comment %}
+            Top-level assemblies cannot be reparented (they have no incoming
+            AssemblyComponent). Dropping a non-root component onto a root row
+            is handled by the per-node `data-sortable-tree="bom"` container.
+            {% endcomment %}
+            <div>
+              {% for node in section.roots %}
+                {% include "admin/bom/_specification_node.html" with node=node depth=0 number=forloop.counter|stringformat:"s" %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-1.5 border-t border-base-200 dark:border-base-700 bg-base-50 dark:bg-base-800 text-xs flex flex-wrap gap-x-4 gap-y-1 justify-between items-center">
+          <span class="text-font-default-light dark:text-font-default-dark">
+            Підсумок: <strong class="text-font-important-light dark:text-font-important-dark">{{ section.total_assemblies }}</strong> марок
+          </span>
+          <span class="text-font-default-light dark:text-font-default-dark">
+            Загальна маса: <strong class="text-font-important-light dark:text-font-important-dark tabular-nums">{{ section.total_mass_kg|floatformat:2 }} кг</strong>
+          </span>
+        </div>
+        <div class="px-3 py-1.5 border-t border-base-200 dark:border-base-700 bg-white dark:bg-base-900 text-xs text-font-subtle-light dark:text-font-subtle-dark flex flex-wrap gap-x-4 gap-y-1 items-center">
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-orange-500" style="font-size: 14px;">widgets</span>
+            Вузол — клік на рядок розгорне склад; перетягніть деталь чи підвузол за <span class="material-symbols-outlined" style="font-size: 12px;">drag_indicator</span> щоб переприв'язати
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-green-600" style="font-size: 14px;">description</span>
+            Деталь — клік на К-сть/од щоб правити inline; <span class="material-symbols-outlined" style="font-size: 12px;">delete</span> прибере зв'язок з вузлом (саму деталь у каталозі лишить)
+          </span>
+        </div>
+      {% else %}
+        <div class="px-4 py-3 text-sm text-font-subtle-light dark:text-font-subtle-dark italic">
+          У проєкті немає вузлів верхнього рівня.
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="bg-white border border-base-200 dark:bg-base-900 dark:border-base-800 flex flex-col items-center px-8 rounded-default shadow-xs py-16">
+    <div class="border border-base-300 border-dashed dark:border-base-700 flex h-24 items-center justify-center mb-6 rounded-full w-24">
+      <span class="material-symbols-outlined text-base-500 dark:text-base-400 text-5xl!">account_tree</span>
+    </div>
+    <h2 class="font-semibold mb-1 text-xl text-font-important-light dark:text-font-important-dark">
+      Жодного проєкту з BOM
+    </h2>
+    <p class="mb-6 text-center text-font-default-light dark:text-font-default-dark">
+      Створіть проєкт із вузлами для перегляду специфікації.
+    </p>
+  </div>
+{% endif %}

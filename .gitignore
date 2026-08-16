@@ -1,0 +1,105 @@
+# ==================================================================
+# MES Project — .gitignore
+# ==================================================================
+
+# ── OS ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Environment ────────────────────────────────────────────────────
+.env
+.env.local
+.envs/*.env
+!.envs/*.example
+
+# ── Python ─────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+
+# ── Python tooling caches ──────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ── Virtualenvs ────────────────────────────────────────────────────
+.venv/
+.venv*/
+backend/.venv/
+
+# ── Django ─────────────────────────────────────────────────────────
+*.sqlite3
+*.log
+backend/staticfiles/
+backend/media/
+backend/htmlcov/
+backend/.coverage
+
+# ── Frontend ───────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/src/api/generated/
+
+# ── Frontend test artifacts ────────────────────────────────────────
+frontend/e2e-out/
+frontend/playwright-report/
+frontend/test-results/
+
+# Lighthouse Chromium leaves Windows-style temp dirs when run via Playwright
+# bundled chromium on WSL. The literal "C:\..." path is interpreted as a
+# relative directory by linux fs.
+frontend/C:*
+
+# ── Legacy Playwright debug (removed, keep for safety) ─────────────
+frontend/screenshot.js
+frontend/screenshot.mjs
+frontend/ss2.mjs
+frontend/ss-*.png
+
+# ── Generated API specs ────────────────────────────────────────────
+openapi.json
+
+# ── Git worktrees ──────────────────────────────────────────────────
+.worktrees/
+
+# ── Agent-specific ─────────────────────────────────────────────────
+backend/AGENTS.md
+# Ignore local-only Claude Code state but keep shared config
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+!.claude/agents/
+!.claude/rules/
+
+# ── Design handoff bundle (local reference only) ───────────────────
+/mes/
+
+# ── IDE ─────────────────────────────────────────────────────────────
+.idea/
+.zed/
+.vscode/*
+!.vscode/settings.json.example
+!.vscode/extensions.json
+*.swp
+*.swo
+*Identifier
+
+# ── Backups ────────────────────────────────────────────────────────
+*.sql
+*.sql.gz
+*.dump
+/var/backups/
+
+# ── Husky (installed at postinstall) ───────────────────────────────
+.husky/_/
+
+# Vitest browser-mode generated screenshots (regenerated locally; not committed)
+**/__screenshots__/
+.superpowers/
+vps-data*.json

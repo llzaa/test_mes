@@ -1,0 +1,124 @@
+{% load i18n %}
+{% comment %}
+Recursive partial: emits one Assembly node as nested <div> blocks.
+
+Layout (matches the catalog tree pattern in _nomenclature_group_node.html):
+  <div x-data="{open}">                 ← per-node Alpine state
+    <div role="button" @click="open=!open">    ← header row (clickable)
+      [drag-handle] [chevron] [icon] code name | qty | total | mass | sheet | actions
+    </div>
+    <div x-show="open" data-sortable-tree="bom" data-parent-assembly-id="…">
+      ↳ children (Part rows + recursive Assembly rows)
+    </div>
+  </div>
+
+Inputs: node, depth (int), number (str), node_kind ("ASM-ROOT" | "ASM-COMP").
+ASM-ROOT: not draggable (no incoming AssemblyComponent), open by default.
+ASM-COMP: draggable AND a drop target (since it has a children container).
+{% endcomment %}
+
+<div x-data="{open: {% if depth == 0 %}true{% else %}false{% endif %}}"
+     class="select-none"
+     data-assembly-id="{{ node.assembly_id }}"
+     data-component-id="{{ node.component_id|default_if_none:'' }}"
+     data-parent-assembly-id="{{ node.parent_assembly_id|default_if_none:'' }}"
+     data-project-id="{{ node.project_id }}"
+     data-node-kind="{{ node_kind }}">
+  <div role="button" tabindex="0"
+       x-on:click="open = !open"
+       x-on:keydown.enter.prevent="open = !open"
+       x-on:keydown.space.prevent="open = !open"
+       x-on:spec-expand-all.window="open = true"
+       x-on:spec-collapse-all.window="open = false"
+       class="items-center px-4 py-1 text-sm cursor-pointer hover:bg-base-50 dark:hover:bg-white/[.04] border-t border-base-100 dark:border-base-800 group"
+       style="display: grid; grid-template-columns: 32px 24px minmax(0, 1fr) 96px 96px 112px 112px 128px; column-gap: 16px;">
+    <span class="text-font-subtle-light dark:text-font-subtle-dark tabular-nums whitespace-nowrap text-xs">{{ number }}</span>
+
+    {% if node_kind == "ASM-COMP" %}
+      <span class="drag-handle-spec material-symbols-outlined text-base-400 dark:text-base-500 hover:text-primary-600 hover:bg-base-100 dark:hover:bg-base-700 cursor-grab active:cursor-grabbing rounded flex items-center justify-center opacity-30 group-hover:opacity-100 transition-opacity"
+            style="font-size: 16px;"
+            title="Перетягнути в інший вузол"
+            aria-label="Перетягнути"
+            draggable="false"
+            x-on:click.prevent.stop
+            x-on:dragstart.prevent>drag_indicator</span>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    <div class="flex items-center gap-1.5 min-w-0"
+         style="padding-left: {% widthratio depth 1 18 %}px">
+      <span class="material-symbols-outlined text-base-500 dark:text-base-400 transition-transform shrink-0"
+            style="font-size: 18px;"
+            x-bind:class="open ? 'rotate-90' : ''">chevron_right</span>
+      <span class="material-symbols-outlined text-orange-500 dark:text-orange-400 shrink-0"
+            style="font-size: 18px;">widgets</span>
+      <span class="font-mono font-semibold text-orange-700 dark:text-orange-400 whitespace-nowrap">{{ node.code }}</span>
+      <span class="text-font-default-light dark:text-font-default-dark truncate">{{ node.name }}</span>
+    </div>
+
+    {% if node_kind == "ASM-COMP" %}
+      <span class="text-right tabular-nums text-font-default-light dark:text-font-default-dark"
+            x-data="{ editing: false, draft: '{{ node.quantity_per_parent }}' }"
+            x-on:click.stop>
+        <span x-show="!editing"
+              x-on:click.stop="editing = true; $nextTick(() => $refs.qtyInput.focus())"
+              class="cursor-pointer hover:bg-primary-50 dark:hover:bg-primary-500/10 px-1 rounded inline-block min-w-[2.5rem]"
+              title="Клік щоб змінити кількість">{{ node.quantity_per_parent }}</span>
+        <input x-show="editing" x-cloak
+               x-ref="qtyInput"
+               type="number" min="1" step="1"
+               x-model="draft"
+               x-on:click.stop
+               x-on:blur="editing && saveQuantity({{ node.component_id }}, '{{ node.quantity_per_parent }}', draft, $el.closest('[data-component-id]')); editing = false"
+               x-on:keydown.enter.prevent="$event.target.blur()"
+               x-on:keydown.escape.prevent="draft = '{{ node.quantity_per_parent }}'; editing = false"
+               class="w-16 border border-base-300 dark:border-base-700 rounded px-1 py-0.5 text-sm text-right dark:bg-base-900 dark:text-font-default-dark focus:outline-2 focus:-outline-offset-2 focus:outline-primary-600">
+      </span>
+    {% else %}
+      <span class="text-right tabular-nums text-font-default-light dark:text-font-default-dark">{{ node.quantity_per_parent }}</span>
+    {% endif %}
+
+    <span class="text-right tabular-nums font-medium text-font-important-light dark:text-font-important-dark">{{ node.quantity_total }}</span>
+    <span class="text-right tabular-nums text-font-default-light dark:text-font-default-dark">{% if node.unit_weight_kg %}{{ node.unit_weight_kg|floatformat:2 }}{% else %}—{% endif %}</span>
+    <span class="text-right text-xs text-font-subtle-light dark:text-font-subtle-dark whitespace-nowrap">{% if node.drawing_sheet_no %}л.{{ node.drawing_sheet_no }}{% else %}—{% endif %}</span>
+
+    <span class="text-right whitespace-nowrap">
+      <button type="button"
+              x-on:click.stop="openPartCreate({{ node.assembly_id }}, {{ node.project_id }})"
+              class="inline-flex items-center text-green-600 hover:text-green-700 dark:text-green-500 dark:hover:text-green-400 opacity-30 group-hover:opacity-100 transition-opacity"
+              title="Додати деталь у цей вузол">
+        <span class="material-symbols-outlined" style="font-size: 16px;">add_box</span>
+      </button>
+      <button type="button"
+              x-on:click.stop="openSubassemblyCreate({{ node.assembly_id }}, {{ node.project_id }})"
+              class="inline-flex items-center text-orange-600 hover:text-orange-700 dark:text-orange-500 dark:hover:text-orange-400 ml-1 opacity-30 group-hover:opacity-100 transition-opacity"
+              title="Додати підвузол у цей вузол">
+        <span class="material-symbols-outlined" style="font-size: 16px;">create_new_folder</span>
+      </button>
+      <a href="{{ node.edit_url }}" x-on:click.stop
+         class="inline-flex items-center text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-400 ml-1"
+         title="Редагувати вузол: склад (додати/видалити компоненти), кількість, креслення">
+        <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+      </a>
+      {% if node_kind == "ASM-COMP" %}
+        <button type="button"
+                x-on:click.stop="deleteComponent({{ node.component_id }}, $event)"
+                class="inline-flex items-center text-red-500 hover:text-red-600 ml-1 opacity-30 group-hover:opacity-100 transition-opacity"
+                title="Прибрати підвузол з батьківського вузла (сам підвузол у каталозі лишити)">
+          <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+        </button>
+      {% endif %}
+    </span>
+  </div>
+
+  {# Children container — SortableJS-eligible drop target. #}
+  <div x-show="open" x-cloak
+       data-sortable-tree="bom"
+       data-parent-assembly-id="{{ node.assembly_id }}"
+       data-project-id="{{ node.project_id }}">
+    {% for child in node.children %}
+      {% include "admin/bom/_specification_node.html" with node=child depth=depth|add:1 number=number|add:"."|add:forloop.counter|stringformat:"s" %}
+    {% endfor %}
+  </div>
+</div>

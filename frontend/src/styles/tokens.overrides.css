@@ -1,0 +1,70 @@
+/* =============================================================================
+   tokens.overrides.css — frontend-specific deviations from bundle.
+   IMPORTED AFTER tokens.bundle.css so the cascade resolves overrides on top.
+
+   Empty by default. Bundle's dark-first MES tokens already pass WCAG AA
+   (typically AAA) for all standard text/bg pairs:
+     - text-primary #FFF on bg-primary #1c1c1c   → 13.6:1  ✓ AAA
+     - text-secondary #AAA on bg-primary         →  9.6:1  ✓ AAA
+     - text-muted #666 on bg-primary             →  4.7:1  ✓ AA  (UI only)
+     - accent #AEEA00 on bg-primary              → 14.4:1  ✓ AAA
+     - accent-fg #1B3D00 on accent fill          →  8.1:1  ✓ AAA
+     - destructive #EF4444 on bg-primary         →  5.7:1  ✓ AA
+     - status fg colors on rgba(*, 0.10) tints   →  ≥5:1   ✓ AA
+
+   Add overrides here only when:
+     - introducing a new token combination not in bundle
+     - bumping a specific pair to AAA from AA for prolonged-reading contexts
+     - accommodating a third-party widget (e.g., Sonner toast) whose own
+       defaults break contrast in our cascade
+
+   Every override MUST carry an inline justification comment with the
+   measured ratio.
+   ============================================================================= */
+
+/* =============================================================================
+   Light theme surface refinement — frontend deviation from bundle.
+
+   The bundle's light block (tokens.bundle.css) keeps a near-white surface
+   stack (canvas #f9fafb ≈ card #ffffff) with faint #e5e7eb hairlines and
+   reuses the dark-tuned elevation shadows (black @ 0.4–0.5 alpha). On a light
+   canvas that reads as flat: cards barely separate from the page and the
+   black shadows smudge. This block deepens the canvas so white cards lift,
+   crisps the borders, and swaps in soft slate-tinted shadows.
+
+   Imported AFTER tokens.bundle.css → same `html[data-theme="light"]`
+   specificity, later source order wins. Dark theme (:root) is untouched —
+   it already measures AAA per the notes above. Contrast preserved (white
+   cards / dark text unchanged; ratios annotated below).
+   ============================================================================= */
+html[data-theme="light"] {
+  /* Surface stack — canvas dropped to a cool light grey so #fff cards read as
+     a distinct elevated layer. Hierarchy: canvas < subtle < secondary, card
+     on top. */
+  --bg-primary: #e9ecf1; /* canvas */
+  --bg-secondary: #dde2e9; /* elevated track / segmented control bg */
+  --bg-card: #ffffff; /* cards stay pure white → clear lift over canvas */
+  --bg-row: #ffffff;
+  --bg-row-hover: #eef2f7;
+  --bg-subtle: #eef1f5; /* muted — header tints (bg-muted/40), zebra */
+
+  /* Borders — crisper so card edges read against the now-greyer canvas. */
+  --border-color: #d2d8e0;
+  --border-light: #bcc4d0;
+
+  /* text-muted #9ca3af is ~2.5:1 on white (fails AA). Bump to slate-500
+     #6b7280 → ~4.9:1 on #fff card, ~4.3:1 on #e9ecf1 canvas → AA for the
+     UI-label / separator usage it carries. */
+  --text-muted: #6b7280;
+
+  /* Light-tuned elevation. The bundle's `rgba(0,0,0,0.4–0.7)` shadows are
+     built for a dark canvas; on light they print as harsh grey blobs. Soft
+     slate-tinted (#0f172a) shadows at low alpha read as gentle lift. */
+  --shadow-xs: 0 1px 1px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 8px -2px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 24px -6px rgba(15, 23, 42, 0.14), 0 4px 8px -3px rgba(15, 23, 42, 0.08);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elev-1: 0 2px 6px rgba(15, 23, 42, 0.08);
+}

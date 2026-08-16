@@ -1,0 +1,38 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Project uses Bun — npm/yarn/pnpm lockfiles are accidental artifacts.
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Vitest browser-mode artifacts (per-test attachments + visual snapshots)
+.vitest-attachments/
+**/__screenshots__/
+
+# Vite-generated routeTree (commit per spec §2 — opt-in: leave commented)
+# src/routeTree.gen.ts
+
+# Vitest coverage output
+coverage/
+
+# Bundle analyzer output
+stats.html
+
+# Lighthouse CI
+.lighthouseci/
+# WSL Chromium artifact when Lighthouse is run with Playwright's bundled Chrome
+C:\\
+
+# Visual-audit screenshots (handoff vs frontend pairs) — ephemeral artifacts
+tmp/
+
+# Design reference bundle (read-only port source — not tracked per plan §0)
+design-reference/
+
+# Local env
+.env.local
+.env.*.local

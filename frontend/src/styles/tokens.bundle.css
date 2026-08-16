@@ -1,0 +1,283 @@
+/* =============================================================================
+   tokens.bundle.css — DO NOT EDIT.
+   Mirror of MES Design System bundle's `colors_and_type.css` `:root` block.
+
+   Source: MES Design System-handoff/colors_and_type.css (commit-frozen v3,
+   dark-first, lime accent #AEEA00).
+
+   Architectural contract:
+   - **Raw color values** (hex / rgba), NOT HSL triplets. Tailwind v4 alpha
+     modifiers (`bg-primary/50`) work via color-mix() on any color format.
+   - Dark = default (`color-scheme: dark`). Light theme is opt-in via
+     `html[data-theme="light"]` (defined here, ready to swap).
+   - Status palette uses paired `--status-{name}-fg` / `-bg` / `-glow` tokens
+     per spec §5.7a. Legacy aliases `--status-{name}` (without suffix) point
+     at `-fg` so existing `text-status-issued` / `bg-status-issued-bg`
+     Tailwind utilities keep working.
+   - shadcn semantic aliases (`--background`, `--primary`, etc.) map onto MES
+     tokens at the bottom so existing `bg-primary` / `border-input` utilities
+     resolve to lime / hairline values without component churn.
+
+   Frontend-specific deviations live in `tokens.overrides.css`, imported
+   AFTER this file so the cascade resolves overrides on top.
+   ============================================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* ===== Surface stack =====
+     Lifted twice from the original #0a base — first to #131313, now to
+     #1c1c1c — so the canvas reads as "dark grey workspace" (Linear /
+     Notion territory) rather than near-black. Hierarchy preserved:
+     primary < row < subtle < card < secondary < row-hover. */
+  --bg-primary: #1c1c1c;
+  --bg-secondary: #2a2a2a;
+  --bg-card: #242424;
+  --bg-row: #1f1f1f;
+  --bg-row-hover: #303030;
+  --bg-subtle: #212121;
+
+  /* ===== Text ===== */
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  --text-muted: #777777;
+
+  /* ===== Border ===== */
+  --border-color: #333333;
+  --border-light: #3d3d3d;
+
+  /* ===== Brand accent (lime ramp) ===== */
+  --accent: #aeea00;
+  --accent-bright: #b5ff00;
+  --accent-cta: #b8ff00;
+  --accent-glow-color: #c8ff00;
+  --accent-dark: #7db800;
+  --accent-fg: #1b3d00;
+
+  /* ===== Semantic ===== */
+  --color-error: #ef4444;
+  --color-warning: #eab308;
+  --color-orange: #f97316;
+  --color-success: #22c55e;
+  --color-info: #3b82f6;
+
+  /* ===== Status palette (per §5.7a — single source of truth) =====
+     Each status has paired fg / bg / glow tokens. fg/bg map to the legacy
+     contract (`--status-{name}` / `--status-{name}-bg`); glow is new. */
+  --status-draft-fg: #aaaaaa;
+  --status-draft-bg: rgba(170, 170, 170, 0.1);
+  --status-draft-glow: none;
+
+  --status-issued-fg: #eab308;
+  --status-issued-bg: rgba(234, 179, 8, 0.1);
+  --status-issued-glow: 0 0 6px rgba(234, 179, 8, 0.7);
+
+  --status-posted-fg: #aeea00;
+  --status-posted-bg: rgba(174, 234, 0, 0.1);
+  --status-posted-glow: 0 0 6px rgba(174, 234, 0, 0.8);
+
+  --status-cancelled-fg: #ef4444;
+  --status-cancelled-bg: rgba(239, 68, 68, 0.1);
+  --status-cancelled-glow: 0 0 6px rgba(239, 68, 68, 0.7);
+
+  --status-success-fg: #22c55e;
+  --status-success-bg: rgba(34, 197, 94, 0.1);
+  --status-success-glow: 0 0 6px rgba(34, 197, 94, 0.6);
+
+  /* Legacy aliases — components still use `text-status-issued` (without -fg
+     suffix); keep these pointing at fg so Tailwind utilities resolve. */
+  --status-draft: var(--status-draft-fg);
+  --status-issued: var(--status-issued-fg);
+  --status-posted: var(--status-posted-fg);
+  --status-cancelled: var(--status-cancelled-fg);
+
+  /* ===== Glow shadows (signature feature, §2.5) ===== */
+  --shadow-glow-accent: 0 0 10px rgba(174, 234, 0, 0.5), 0 0 20px rgba(174, 234, 0, 0.2);
+  --shadow-glow-accent-strong: 0 0 14px rgba(174, 234, 0, 0.8), 0 0 28px rgba(174, 234, 0, 0.4), 0 0
+    40px rgba(174, 234, 0, 0.2);
+  --shadow-glow-bright: 0 0 10px #c8ff00, 0 0 20px rgba(200, 255, 0, 0.5);
+  --shadow-glow-error: 0 0 10px rgba(239, 68, 68, 0.9), 0 0 20px rgba(239, 68, 68, 0.5);
+  --shadow-glow-warn: 0 0 10px rgba(234, 179, 8, 0.9), 0 0 20px rgba(234, 179, 8, 0.5);
+  --shadow-glow-orange: 0 0 10px rgba(249, 115, 22, 0.9), 0 0 20px rgba(249, 115, 22, 0.5);
+
+  --glow-accent: 0 0 12px rgba(174, 234, 0, 0.45);
+  --glow-error: 0 0 12px rgba(239, 68, 68, 0.4);
+  --glow-warning: 0 0 12px rgba(234, 179, 8, 0.35);
+
+  /* ===== Elevation shadows ===== */
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-elev-1: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --shadow-xs: 0 1px 0 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 1px -1px rgba(0, 0, 0, 0.4);
+  --shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.6), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.7), 0 4px 8px -3px rgba(0, 0, 0, 0.5);
+
+  /* ===== Focus ring (lime, 30% opacity) ===== */
+  --focus-ring-shadow: 0 0 0 2px rgba(174, 234, 0, 0.3);
+  --focus-ring-error: 0 0 0 2px rgba(239, 68, 68, 0.3);
+
+  /* ===== Type families ===== */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+
+  /* ===== Type scale (14px base, MES dense) ===== */
+  --text-2xs: 10.5px; /* uppercase eyebrows, theme toggle */
+  --text-xs: 12px; /* sub-nav, tags, COMM button */
+  --text-sm: 12.25px; /* sidebar nav item */
+  --text-base: 14px; /* body default */
+  --text-md: 15.75px; /* h3 card title */
+  --text-lg: 17px; /* h1 page title (sidebar logo) */
+  --text-xl: 21px; /* page section h2 */
+  --text-2xl: 26.25px; /* table page h1 */
+  --text-3xl: 32px;
+  --text-4xl: 44px;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-base: 1.5;
+
+  --tracking-tight: -0.02em;
+  --tracking-base: 0;
+  --tracking-wide: 0.1em; /* uppercase labels */
+
+  /* ===== Spacing (4px base) ===== */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* ===== Density ===== */
+  --row-h-compact: 32px;
+  --row-h-default: 50px; /* table data row min-h */
+  --row-h-comfy: 60px;
+  --row-pad-y: 14px;
+  --row-pad-x: 21px;
+
+  /* ===== Radii ===== */
+  --radius-sm: 3px;
+  --radius: 6px; /* rounded-md (canonical button) */
+  --radius-md: 8px; /* rounded-lg (cards) */
+  --radius-base: 0.6rem; /* primary UI radius */
+  --radius-lg: 12px; /* dialogs */
+  --radius-xl: 16px; /* floating widgets */
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* ===== Motion ===== */
+  --transition-speed: 0.3s;
+  --ease-snap: cubic-bezier(0.19, 0.02, 0.09, 1);
+
+  /* ===== Z-index ===== */
+  --z-decor: -1;
+  --z-base: 0;
+  --z-stack: 6;
+  --z-overlay: 10;
+  --z-dropdown: 20;
+  --z-floating: 50;
+  --z-toolbar: 200;
+  --z-modal: 1001;
+
+  /* ===========================================================================
+     shadcn semantic alias layer
+     ---------------------------------------------------------------------------
+     Existing components use `bg-primary`, `border-input`, `text-foreground`,
+     etc. — Tailwind v4 utilities resolved through @theme inline mapping in
+     theme.css. Aliases below remap the shadcn contract onto MES tokens so no
+     component-level churn is required. Migrate callers to the MES native
+     names (`bg-card` → `bg-bg-card` etc.) opportunistically.
+     =========================================================================== */
+  --background: var(--bg-primary);
+  --foreground: var(--text-primary);
+
+  --card: var(--bg-card);
+  --card-foreground: var(--text-primary);
+
+  --popover: var(--bg-card);
+  --popover-foreground: var(--text-primary);
+
+  --primary: var(--accent-cta); /* CTA fill = #B8FF00 */
+  --primary-foreground: #000000; /* black text on lime CTA */
+
+  --secondary: var(--bg-secondary);
+  --secondary-foreground: var(--text-primary);
+
+  --muted: var(--bg-subtle);
+  --muted-foreground: var(--text-secondary);
+
+  --accent-color: var(--bg-secondary); /* shadcn "accent" hover = elevated panel */
+  --accent-foreground: var(--text-primary);
+
+  --destructive: var(--color-error);
+  --destructive-foreground: #ffffff;
+
+  --border: var(--border-color);
+  --border-strong: var(--border-light);
+  --input: var(--border-color);
+  --ring: var(--accent);
+
+  /* ===== Slate scale (legacy, deprecated — migrate to MES neutrals) ===== */
+  --slate-50: #f9fafb;
+  --slate-100: #f3f4f6;
+  --slate-200: #e5e7eb;
+  --slate-300: #d1d5db;
+  --slate-400: #9ca3af;
+  --slate-500: #6b7280;
+  --slate-600: #4b5563;
+  --slate-700: #374151;
+  --slate-800: #1f2937;
+  --slate-900: #111827;
+  --slate-950: #030712;
+}
+
+/* =============================================================================
+   Dark mode toggle compat — next-themes flips between :root (default dark)
+   and html[data-theme="light"]. Keeping `[data-theme="dark"], .dark` selectors
+   as no-op aliases so any explicit dark-class consumer keeps the same values.
+   ============================================================================= */
+[data-theme="dark"],
+.dark {
+  /* No-op — :root is already dark. Block kept for next-themes attribute toggle
+     compatibility (some Radix providers set data-theme="dark" explicitly). */
+}
+
+/* =============================================================================
+   Light theme — opt-in via attribute on <html>
+   ============================================================================= */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #f9fafb;
+  --bg-secondary: #f3f4f6;
+  --bg-card: #ffffff;
+  --bg-row: #fafafa;
+  --bg-row-hover: #f1f5f9;
+  --bg-subtle: #f3f4f6;
+
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #9ca3af;
+
+  --border-color: #e5e7eb;
+  --border-light: #d1d5db;
+
+  /* Lime `#aeea00` on white is ~1.4:1 — fails WCAG AA for any text or
+     icon usage. Darken accent text/border surfaces to `#4a7000` (~7:1
+     on white) and the glow companion to `#5c8a00` so signature halos
+     remain visible. The bright `--accent-cta` fill stays as-is — text
+     on the lime fill is dark per `--accent-fg`, so no contrast loss
+     even on a white card. Status-posted mirrors accent because it is
+     the same brand colour by design. */
+  --accent: #4a7000;
+  --accent-bright: #4a7000;
+  --accent-glow-color: #5c8a00;
+  --status-posted-fg: #4a7000;
+  --status-posted-glow: 0 0 6px rgba(92, 138, 0, 0.6);
+
+  /* shadcn aliases re-resolve through the var() chain — no need to redeclare. */
+}

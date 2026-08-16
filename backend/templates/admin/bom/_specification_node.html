@@ -1,0 +1,123 @@
+{% load i18n %}
+{% comment %}
+Recursive partial: emits one node (Assembly or Part) as nested <div> blocks.
+Inputs: node, depth (int), number (str).
+
+Editing layer:
+- Each draggable container carries data-* for the SortableJS layer.
+- Material info renders inline within the same row (no sub-row), so DnD
+  picks the whole component as one item.
+{% endcomment %}
+
+{% if node.assembly_id %}
+  {% if node.component_id %}
+    {% include "admin/bom/_specification_node_assembly.html" with node_kind="ASM-COMP" %}
+  {% else %}
+    {% include "admin/bom/_specification_node_assembly.html" with node_kind="ASM-ROOT" %}
+  {% endif %}
+{% else %}
+  {# ─── Part component ────────────────────────────────────────────── #}
+  <div data-node-kind="DET"
+       data-component-id="{{ node.component_id }}"
+       data-parent-assembly-id="{{ node.parent_assembly_id }}"
+       data-project-id="{{ node.project_id }}"
+       data-material-drop-target="1"
+       data-part-id="{{ node.part_id }}"
+       data-current-material-id="{% if node.material %}{{ node.material.material_id }}{% endif %}"
+       data-part-code="{{ node.code }}"
+       data-current-material-code="{% if node.material %}{{ node.material.code }}{% endif %}"
+       x-on:dragover="onPartMaterialDragOver($event, $el)"
+       x-on:dragleave="onPartMaterialDragLeave($event, $el)"
+       x-on:drop="onPartMaterialDrop($event, $el)"
+       class="items-center px-4 py-1 text-sm border-t border-base-100 dark:border-base-800 hover:bg-base-50 dark:hover:bg-white/[.04] group"
+       style="display: grid; grid-template-columns: 32px 24px minmax(0, 1fr) 96px 96px 112px 112px 128px; column-gap: 16px;">
+    <span class="text-font-subtle-light dark:text-font-subtle-dark tabular-nums whitespace-nowrap text-xs">{{ number }}</span>
+
+    <span class="drag-handle-spec material-symbols-outlined text-base-400 dark:text-base-500 hover:text-primary-600 hover:bg-base-100 dark:hover:bg-base-700 cursor-grab active:cursor-grabbing rounded flex items-center justify-center opacity-30 group-hover:opacity-100 transition-opacity"
+          style="font-size: 16px;"
+          title="Перетягнути в інший вузол"
+          aria-label="Перетягнути"
+          draggable="false"
+          x-on:click.prevent.stop
+          x-on:dragstart.prevent>drag_indicator</span>
+
+    <div class="flex items-center gap-1.5 min-w-0 overflow-hidden"
+         style="padding-left: {% widthratio depth 1 18 %}px">
+      <span class="material-symbols-outlined text-green-600 dark:text-green-400 shrink-0"
+            style="font-size: 18px;">description</span>
+      <span class="font-mono font-semibold text-green-700 dark:text-green-400 whitespace-nowrap shrink-0">{{ node.code }}</span>
+      <span class="text-font-default-light dark:text-font-default-dark truncate">{{ node.name }}</span>
+    </div>
+
+    <span class="text-right tabular-nums text-font-default-light dark:text-font-default-dark"
+          x-data="{ editing: false, draft: '{{ node.quantity_per_parent }}' }">
+      <span x-show="!editing"
+            x-on:click.stop="editing = true; $nextTick(() => $refs.qtyInput.focus())"
+            class="cursor-pointer hover:bg-primary-50 dark:hover:bg-primary-500/10 px-1 rounded inline-block min-w-[2.5rem]"
+            title="Клік щоб змінити кількість">{{ node.quantity_per_parent }}</span>
+      <input x-show="editing" x-cloak
+             x-ref="qtyInput"
+             type="number" min="1" step="1"
+             x-model="draft"
+             x-on:click.stop
+             x-on:blur="editing && saveQuantity({{ node.component_id }}, '{{ node.quantity_per_parent }}', draft, $el.closest('[data-component-id]')); editing = false"
+             x-on:keydown.enter.prevent="$event.target.blur()"
+             x-on:keydown.escape.prevent="draft = '{{ node.quantity_per_parent }}'; editing = false"
+             class="w-16 border border-base-300 dark:border-base-700 rounded px-1 py-0.5 text-sm text-right dark:bg-base-900 dark:text-font-default-dark focus:outline-2 focus:-outline-offset-2 focus:outline-primary-600">
+    </span>
+
+    <span class="text-right tabular-nums font-medium text-font-important-light dark:text-font-important-dark">{{ node.quantity_total }}</span>
+    <span class="text-right tabular-nums text-font-default-light dark:text-font-default-dark">{% if node.unit_weight_kg %}{{ node.unit_weight_kg|floatformat:2 }}{% else %}—{% endif %}</span>
+    <span class="text-right text-xs text-font-subtle-light dark:text-font-subtle-dark whitespace-nowrap">{% if node.drawing_sheet_no %}л.{{ node.drawing_sheet_no }}{% else %}—{% endif %}</span>
+
+    <span class="text-right whitespace-nowrap">
+      <a href="{{ node.edit_url }}"
+         x-on:click.stop
+         class="inline-flex items-center text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-400"
+         title="Редагувати деталь: який матеріал використовує, довжина, маса, креслення">
+        <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+      </a>
+      <button type="button"
+              x-on:click.stop="deleteComponent({{ node.component_id }}, $event)"
+              class="inline-flex items-center text-red-500 hover:text-red-600 ml-1 opacity-30 group-hover:opacity-100 transition-opacity"
+              title="Прибрати деталь з цього вузла (саму деталь у каталозі лишити)">
+        <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+      </button>
+    </span>
+  </div>
+  {% if node.material %}
+    {# Material info as a sub-row so the parent row's name-cell stays narrow and aligns with Assembly rows. #}
+    <div data-material-source="1"
+         data-source-part-id="{{ node.part_id }}"
+         data-material-id="{{ node.material.material_id }}"
+         data-material-code="{{ node.material.code }}"
+         data-project-id="{{ node.project_id }}"
+         draggable="true"
+         x-on:dragstart="onMaterialDragStart($event, $el)"
+         x-on:dragend="onMaterialDragEnd($event, $el)"
+         class="items-center px-4 py-0.5 bg-base-50/40 dark:bg-base-800/20 text-xs group/mat"
+         style="display: grid; grid-template-columns: 32px 24px minmax(0, 1fr) 96px 96px 112px 112px 128px; column-gap: 16px;">
+      <span></span>
+      <span class="drag-handle-material material-symbols-outlined text-blue-400 dark:text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/10 cursor-grab active:cursor-grabbing rounded flex items-center justify-center opacity-30 group-hover/mat:opacity-100 transition-opacity"
+            style="font-size: 14px;"
+            title="Перетягнути матеріал на іншу деталь"
+            aria-label="Перетягнути матеріал">drag_indicator</span>
+      <div class="flex items-center gap-1.5 min-w-0 overflow-hidden"
+           style="padding-left: {% widthratio depth|add:1 1 18 %}px">
+        <span class="material-symbols-outlined text-blue-500 dark:text-blue-400 shrink-0"
+              style="font-size: 14px;">layers</span>
+        <a href="{{ node.material.edit_url }}"
+           x-on:click.stop
+           draggable="false"
+           class="font-mono text-blue-700 dark:text-blue-400 hover:text-blue-800 whitespace-nowrap shrink-0"
+           title="Властивості матеріалу">{{ node.material.code }}</a>
+        <span class="text-font-subtle-light dark:text-font-subtle-dark truncate">{{ node.material.name }}</span>
+      </div>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span class="text-right text-font-subtle-light dark:text-font-subtle-dark whitespace-nowrap">{% if node.material.length_mm %}{{ node.material.length_mm }} мм{% endif %}</span>
+      <span></span>
+    </div>
+  {% endif %}
+{% endif %}

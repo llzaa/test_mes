@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{% blocktrans count counter=parts|length %}Деталей вибрано: {{ counter }}{% plural %}Деталей вибрано: {{ counter }}{% endblocktrans %}</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form }}
+  <input type="hidden" name="action" value="bulk_attach_material" />
+  <input type="submit" name="apply" value="{% trans 'Прив’язати' %}" class="default" />
+  <a href="javascript:history.back()">{% trans 'Скасувати' %}</a>
+</form>
+{% endblock %}

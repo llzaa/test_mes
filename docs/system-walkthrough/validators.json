@@ -1,0 +1,528 @@
+{
+  "functions": [
+    {
+      "name": "validate_can_issue",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 42,
+      "docstring": "Перевірити можливість issue. Raises ValidationError на дефіцит.\n\nБез StockReservation немає cross-WO conflict detection: інший WO може\nмати issue lines на той самий лот, але доступність обчислюється з\nфактичного `lot.quantity` (зменшеного попередніми posted MIN-ами). Якщо\nконфлікт реально виникне — він виявиться на `MaterialIssueNote.post`.\n\nCutter-only тепер — welder/fitter видалені. Cutter має власну\nвалідацію в `cutter_validators`; ця функція покриває лише дефіцит.",
+      "raises": [
+        {
+          "line": 80,
+          "exception": "ValidationError",
+          "hint": "Не вистачає матеріалу на складі."
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    {
+      "name": "validate_can_post",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 88,
+      "docstring": "Require non-NULL actuals on stock-critical fields. Raises ValidationError.",
+      "raises": [
+        {
+          "line": 110,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    {
+      "name": "find_cancel_blockers",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 113,
+      "docstring": "Return blocker list for cancel of a posted WO. Empty list means safe to cancel.",
+      "raises": [],
+      "args": [
+        "wo"
+      ]
+    },
+    {
+      "name": "_assert_status",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 22,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 24,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo",
+        "allowed",
+        "action_label"
+      ]
+    },
+    {
+      "name": "_assert_work_date_set",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 34,
+      "docstring": "Defense-in-depth: work_date is NOT NULL at DB level, so this guard is\nonly reachable via direct attribute mutation (tests, future migrations).\nKept per plan Q13 \"work_date required on issue\" — aligns if the model\nbecomes nullable later.",
+      "raises": [
+        {
+          "line": 40,
+          "exception": "ValidationError",
+          "hint": "Вкажіть дату роботи перед видачею."
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    {
+      "name": "issue_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 44,
+      "docstring": null,
+      "raises": [],
+      "args": [
+        "wo",
+        "user"
+      ]
+    },
+    {
+      "name": "post_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 109,
+      "docstring": "Transition issued → posted (ADR-0003 семантика).\n\nWO.post — validate-only + ``WorkOrderOutputLine`` snapshot: усі\nstock-effects живуть у MIN/GR/StockReceipt документах і пишуться при\nїх ``post`` незалежно від WO. ``WO.post`` НЕ робить stock-мутацій.",
+      "raises": [],
+      "args": [
+        "wo",
+        "user",
+        "posted_at"
+      ]
+    },
+    {
+      "name": "recall_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 264,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 279,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 296,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 311,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 327,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo",
+        "user",
+        "reason"
+      ]
+    },
+    {
+      "name": "cancel_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 349,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 351,
+          "exception": "ValidationError",
+          "hint": "Обов'язкове поле."
+        },
+        {
+          "line": 372,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 392,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 403,
+          "exception": "ValidationError",
+          "hint": "Не можна скасувати: створені предмети використовуються."
+        }
+      ],
+      "args": [
+        "wo",
+        "user",
+        "reason"
+      ]
+    },
+    {
+      "name": "create_and_post",
+      "module": "apps.workorders.services.material_issue",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/material_issue.py",
+      "line": 76,
+      "docstring": "Атомарне створення + проведення накладної на видачу матеріалу.\n\nПеревірки:\n- storekeeper має бути admin (через `require_admin`)\n- WO.status == ISSUED, якщо wo != None\n- lines не пустий\n- lot_substituted=True вимагає substitution_reason\n- qty_issued > 0\n- qty_issued <= available на цільовому джерелі (інакше 409 «Не вистачає»)\n\nConcurrency: `select_for_update` на WorkOrder (якщо є) + усіх задіяних\nMaterialStockLot / MaterialStockItem / StockLot.\n\nДля кожного рядка декрементуємо джерело:\n`lot.quantity -= qty_issued` (з авто-soft-delete при quantity == 0) або\n`item.status = consumed`.\n\nNote повертається з статусом POSTED і виставленим `posted_at`.",
+      "raises": [
+        {
+          "line": 107,
+          "exception": "ValidationError",
+          "hint": "WO має бути у статусі ISSUED."
+        },
+        {
+          "line": 110,
+          "exception": "ValidationError",
+          "hint": "Має бути хоча б один рядок."
+        },
+        {
+          "line": 122,
+          "exception": "ValidationError",
+          "hint": "Кожен рядок має мати рівно один target (material_stock_lot / material_stock_item / stock_lot)."
+        },
+        {
+          "line": 142,
+          "exception": "ValidationError",
+          "hint": "Має бути > 0."
+        },
+        {
+          "line": 144,
+          "exception": "ValidationError",
+          "hint": "Обов'язково при lot_substituted=True."
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "_assert_available",
+      "module": "apps.workorders.services.material_issue",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/material_issue.py",
+      "line": 178,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 182,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 200,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 210,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "ln"
+      ]
+    },
+    {
+      "name": "post",
+      "module": "apps.workorders.services.production_report",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/production_report.py",
+      "line": 157,
+      "docstring": "Проведення звіту: лише статус-flip + перерахунок line_status.\n\nGuards:\n- ``report.status == DRAFT``\n- ``user`` — автор звіту або admin\n- per line: ``SUM(produced)+new <= task_line.quantity`` (перевиконання — 409)",
+      "raises": [
+        {
+          "line": 166,
+          "exception": "ValidationError",
+          "hint": "Можна провести лише DRAFT."
+        },
+        {
+          "line": 168,
+          "exception": "HttpError",
+          "hint": null
+        },
+        {
+          "line": 188,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": []
+    }
+  ],
+  "by_name": {
+    "validate_can_issue": {
+      "name": "validate_can_issue",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 42,
+      "docstring": "Перевірити можливість issue. Raises ValidationError на дефіцит.\n\nБез StockReservation немає cross-WO conflict detection: інший WO може\nмати issue lines на той самий лот, але доступність обчислюється з\nфактичного `lot.quantity` (зменшеного попередніми posted MIN-ами). Якщо\nконфлікт реально виникне — він виявиться на `MaterialIssueNote.post`.\n\nCutter-only тепер — welder/fitter видалені. Cutter має власну\nвалідацію в `cutter_validators`; ця функція покриває лише дефіцит.",
+      "raises": [
+        {
+          "line": 80,
+          "exception": "ValidationError",
+          "hint": "Не вистачає матеріалу на складі."
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    "validate_can_post": {
+      "name": "validate_can_post",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 88,
+      "docstring": "Require non-NULL actuals on stock-critical fields. Raises ValidationError.",
+      "raises": [
+        {
+          "line": 110,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    "find_cancel_blockers": {
+      "name": "find_cancel_blockers",
+      "module": "apps.workorders.services.validators",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/validators.py",
+      "line": 113,
+      "docstring": "Return blocker list for cancel of a posted WO. Empty list means safe to cancel.",
+      "raises": [],
+      "args": [
+        "wo"
+      ]
+    },
+    "_assert_status": {
+      "name": "_assert_status",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 22,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 24,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo",
+        "allowed",
+        "action_label"
+      ]
+    },
+    "_assert_work_date_set": {
+      "name": "_assert_work_date_set",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 34,
+      "docstring": "Defense-in-depth: work_date is NOT NULL at DB level, so this guard is\nonly reachable via direct attribute mutation (tests, future migrations).\nKept per plan Q13 \"work_date required on issue\" — aligns if the model\nbecomes nullable later.",
+      "raises": [
+        {
+          "line": 40,
+          "exception": "ValidationError",
+          "hint": "Вкажіть дату роботи перед видачею."
+        }
+      ],
+      "args": [
+        "wo"
+      ]
+    },
+    "issue_work_order": {
+      "name": "issue_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 44,
+      "docstring": null,
+      "raises": [],
+      "args": [
+        "wo",
+        "user"
+      ]
+    },
+    "post_work_order": {
+      "name": "post_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 109,
+      "docstring": "Transition issued → posted (ADR-0003 семантика).\n\nWO.post — validate-only + ``WorkOrderOutputLine`` snapshot: усі\nstock-effects живуть у MIN/GR/StockReceipt документах і пишуться при\nїх ``post`` незалежно від WO. ``WO.post`` НЕ робить stock-мутацій.",
+      "raises": [],
+      "args": [
+        "wo",
+        "user",
+        "posted_at"
+      ]
+    },
+    "recall_work_order": {
+      "name": "recall_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 264,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 279,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 296,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 311,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 327,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "wo",
+        "user",
+        "reason"
+      ]
+    },
+    "cancel_work_order": {
+      "name": "cancel_work_order",
+      "module": "apps.workorders.services.state",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/state.py",
+      "line": 349,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 351,
+          "exception": "ValidationError",
+          "hint": "Обов'язкове поле."
+        },
+        {
+          "line": 372,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 392,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 403,
+          "exception": "ValidationError",
+          "hint": "Не можна скасувати: створені предмети використовуються."
+        }
+      ],
+      "args": [
+        "wo",
+        "user",
+        "reason"
+      ]
+    },
+    "create_and_post": {
+      "name": "create_and_post",
+      "module": "apps.workorders.services.material_issue",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/material_issue.py",
+      "line": 76,
+      "docstring": "Атомарне створення + проведення накладної на видачу матеріалу.\n\nПеревірки:\n- storekeeper має бути admin (через `require_admin`)\n- WO.status == ISSUED, якщо wo != None\n- lines не пустий\n- lot_substituted=True вимагає substitution_reason\n- qty_issued > 0\n- qty_issued <= available на цільовому джерелі (інакше 409 «Не вистачає»)\n\nConcurrency: `select_for_update` на WorkOrder (якщо є) + усіх задіяних\nMaterialStockLot / MaterialStockItem / StockLot.\n\nДля кожного рядка декрементуємо джерело:\n`lot.quantity -= qty_issued` (з авто-soft-delete при quantity == 0) або\n`item.status = consumed`.\n\nNote повертається з статусом POSTED і виставленим `posted_at`.",
+      "raises": [
+        {
+          "line": 107,
+          "exception": "ValidationError",
+          "hint": "WO має бути у статусі ISSUED."
+        },
+        {
+          "line": 110,
+          "exception": "ValidationError",
+          "hint": "Має бути хоча б один рядок."
+        },
+        {
+          "line": 122,
+          "exception": "ValidationError",
+          "hint": "Кожен рядок має мати рівно один target (material_stock_lot / material_stock_item / stock_lot)."
+        },
+        {
+          "line": 142,
+          "exception": "ValidationError",
+          "hint": "Має бути > 0."
+        },
+        {
+          "line": 144,
+          "exception": "ValidationError",
+          "hint": "Обов'язково при lot_substituted=True."
+        }
+      ],
+      "args": []
+    },
+    "_assert_available": {
+      "name": "_assert_available",
+      "module": "apps.workorders.services.material_issue",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/material_issue.py",
+      "line": 178,
+      "docstring": null,
+      "raises": [
+        {
+          "line": 182,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 200,
+          "exception": "ValidationError",
+          "hint": null
+        },
+        {
+          "line": 210,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": [
+        "ln"
+      ]
+    },
+    "post": {
+      "name": "post",
+      "module": "apps.workorders.services.production_report",
+      "source_path": "/home/qwerty/projects/mes/backend/apps/workorders/services/production_report.py",
+      "line": 157,
+      "docstring": "Проведення звіту: лише статус-flip + перерахунок line_status.\n\nGuards:\n- ``report.status == DRAFT``\n- ``user`` — автор звіту або admin\n- per line: ``SUM(produced)+new <= task_line.quantity`` (перевиконання — 409)",
+      "raises": [
+        {
+          "line": 166,
+          "exception": "ValidationError",
+          "hint": "Можна провести лише DRAFT."
+        },
+        {
+          "line": 168,
+          "exception": "HttpError",
+          "hint": null
+        },
+        {
+          "line": 188,
+          "exception": "ValidationError",
+          "hint": null
+        }
+      ],
+      "args": []
+    }
+  }
+}

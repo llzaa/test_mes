@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+# Husky is the git-hook dispatcher (set by `husky frontend/.husky` from
+# frontend/package.json's `prepare` script). It chains two systems:
+#
+#   1. pre-commit framework — repo-wide hooks (backend ruff, file hygiene,
+#      gitleaks, pygrep-hooks). Config: .pre-commit-config.yaml.
+#   2. lint-staged — runs biome on staged frontend files (atomic).
+#      Config: frontend/package.json `"lint-staged"` block.
+#
+# Husky invokes hooks with cwd = repo root, so the `pre-commit run` call
+# below works without `cd`.
+
+uv run --project backend pre-commit run --show-diff-on-failure || exit 1
+
+cd frontend && bunx lint-staged

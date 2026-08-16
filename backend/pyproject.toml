@@ -1,0 +1,173 @@
+[project]
+name = "mes-backend"
+version = "0.2.0"
+description = "Серверна частина MES для виробництва металоконструкцій"
+requires-python = ">=3.13"
+dependencies = [
+    # Core
+    "Django==6.0.3",
+    "django-cors-headers>=4.7.0,<5.0.0",
+    "django-ninja>=1.4.5,<2.0.0",
+    "django-unfold>=0.50.0,<1.0.0",
+    "gunicorn>=23.0.0,<24.0.0",
+    "psycopg[binary]>=3.2.10,<4.0.0",
+    "argon2-cffi>=23.0.0,<24.0.0",
+
+    # Logging / monitoring
+    "python-json-logger>=3.3.0,<4.0.0",
+
+    # Audit / history
+    "django-simple-history>=3.7.0,<4.0.0",
+
+    # Rate limiting (login protection)
+    "django-ratelimit>=4.1.0,<5.0.0",
+
+    # Drawings processing
+    "pdf2image>=1.17.0,<2.0.0",
+    "Pillow>=10.0.0,<11.0.0",
+]
+
+[dependency-groups]
+dev = [
+    # Linting / formatting
+    "ruff>=0.11.13,<1.0.0",
+
+    # Type checking
+    "mypy>=1.13.0,<2.0.0",
+    "django-stubs[compatible-mypy]>=5.1.0,<6.0.0",
+
+    # Testing
+    "pytest>=9.0.2,<10.0.0",
+    "pytest-django>=4.11.1,<5.0.0",
+    "pytest-cov>=6.0.0,<7.0.0",
+    "factory-boy>=3.3.0,<4.0.0",
+    "freezegun>=1.5.0,<2.0.0",
+
+    # Pre-commit
+    "pre-commit>=4.0.0,<5.0.0",
+]
+
+# ============================================================================
+# Ruff (formatter + linter, replaces black + flake8 + isort)
+# ============================================================================
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = [
+    ".venv",
+    "migrations",
+    "__pycache__",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "W",    # pycodestyle warnings
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "C4",   # comprehensions
+    "DJ",   # django-specific
+    "SIM",  # simplify
+    "TCH",  # type checking imports
+    "RUF",  # ruff-specific
+]
+ignore = [
+    "E501",    # line too long (handled by formatter)
+    "B008",    # do not perform function call in argument defaults (common in Django)
+    "DJ001",   # null=True on CharField (we use it intentionally)
+    "RUF001",  # ambiguous unicode characters (Ukrainian text in verbose_name/strings)
+    "RUF002",  # ambiguous unicode in docstrings — Ukrainian content is intentional
+    "RUF003",  # ambiguous unicode in comments — Ukrainian content is intentional
+    "RUF012",  # mutable class attributes (Django meta)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = ["E501", "N806"]
+"**/tests/*.py" = ["S101"]  # assert is OK in tests
+"**/schemas.py" = ["TCH002", "TCH003"]  # Ninja Schema requires runtime types
+"**/schemas/*.py" = ["TCH002", "TCH003"]  # Ninja Schema package: runtime types
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+# ============================================================================
+# Mypy (type checking, warn mode)
+# ============================================================================
+
+[tool.mypy]
+python_version = "3.13"
+plugins = ["mypy_django_plugin.main"]
+strict_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_return_any = true
+warn_unreachable = true
+check_untyped_defs = true
+disallow_untyped_defs = false  # warn mode, not strict
+ignore_missing_imports = true
+exclude = [
+    "migrations/",
+    "venv/",
+    ".venv/",
+]
+
+[[tool.mypy.overrides]]
+module = ["*.migrations.*", "*.tests.*"]
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+# ============================================================================
+# Pytest
+# ============================================================================
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+testpaths = ["apps"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--tb=short",
+    "--disable-warnings",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+# ============================================================================
+# Coverage
+# ============================================================================
+
+[tool.coverage.run]
+source = ["apps"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/admin.py",
+    "*/apps.py",
+    "*/__init__.py",
+    "manage.py",
+    "conftest.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]

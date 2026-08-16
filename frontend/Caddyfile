@@ -1,0 +1,83 @@
+:80 {
+    encode zstd gzip
+
+    request_body {
+        max_size 50MB
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Frame-Options "SAMEORIGIN"
+        X-Content-Type-Options "nosniff"
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy "no-referrer-when-downgrade"
+    }
+
+    route {
+        @health path /_health
+        respond @health "ok" 200
+
+        @hidden_root path /.*
+        respond @hidden_root "Forbidden" 403
+
+        @hidden_nested path */.*
+        respond @hidden_nested "Forbidden" 403
+
+        handle_path /static/* {
+            root * /app/staticfiles
+            header Cache-Control "public, max-age=0, must-revalidate"
+            file_server
+        }
+
+        handle_path /media/* {
+            root * /app/media
+            header Cache-Control "public, max-age=0, must-revalidate"
+            file_server
+        }
+
+        @api path /api/*
+        handle @api {
+            reverse_proxy backend:8000 {
+                header_up Host {host}
+                transport http {
+                    dial_timeout 60s
+                    response_header_timeout 60s
+                }
+            }
+        }
+
+        @admin path /admin/*
+        handle @admin {
+            reverse_proxy backend:8000 {
+                header_up Host {host}
+                transport http {
+                    dial_timeout 60s
+                    response_header_timeout 60s
+                }
+            }
+        }
+
+        @frontend_static path /assets/*
+        handle @frontend_static {
+            root * /srv
+            header Cache-Control "public, max-age=31536000, immutable"
+            file_server
+        }
+
+        @frontend_cached_assets {
+            path_regexp asset_ext (?i)^/.+\.(js|css|png|jpe?g|gif|ico|svg|woff2?|ttf|eot)$
+            not path /static/*
+        }
+        handle @frontend_cached_assets {
+            root * /srv
+            header Cache-Control "public, max-age=31536000, immutable"
+            file_server
+        }
+
+        handle {
+            root * /srv
+            try_files {path} /index.html
+            file_server
+        }
+    }
+}

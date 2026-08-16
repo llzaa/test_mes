@@ -1,0 +1,24 @@
+/* =============================================================================
+   Frontend CSS entry — pure imports, no rules.
+
+   Order MATTERS:
+     1. tailwindcss / tw-animate-css — base utilities, must come first.
+     2. tokens.bundle.css             — MES dark tokens (lime, status palette).
+     3. tokens.overrides.css          — frontend deviations (currently empty).
+     4. theme.css                     — @theme inline mapping + base + globals.
+
+   Fonts (Inter + JetBrains Mono) are loaded via <link rel="stylesheet"> in
+   index.html (Google Fonts CDN). PostCSS rejects @import inside CSS layers,
+   and putting a CDN @import at the top of index.css forces it before
+   tailwindcss — which we don't want — so HTML link is the cleanest path.
+
+   Adding a new design token: edit tokens.bundle.css ONLY if it lands in bundle.
+   Frontend-specific token (no bundle equivalent): tokens.overrides.css.
+   ============================================================================= */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@import "./styles/tokens.bundle.css";
+@import "./styles/tokens.overrides.css";
+@import "./styles/theme.css";

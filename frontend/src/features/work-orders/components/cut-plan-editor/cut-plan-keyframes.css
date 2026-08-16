@@ -1,0 +1,37 @@
+@keyframes cut-plan-pulse-selected {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px var(--background) inset, 0 0 14px var(--primary);
+  }
+  50% {
+    box-shadow: 0 0 0 1px var(--background) inset, 0 0 26px var(--primary);
+  }
+}
+
+@keyframes cut-plan-flash {
+  0% {
+    background-color: var(--primary);
+    opacity: 0.4;
+  }
+  100% {
+    background-color: transparent;
+    opacity: 1;
+  }
+}
+
+.cut-plan-placement-glossy {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(0, 0, 0, 0.1) 100%
+  );
+}
+
+.cut-plan-placement-selected {
+  animation: cut-plan-pulse-selected 1.8s ease-in-out infinite;
+}
+
+.cut-plan-task-flash {
+  animation: cut-plan-flash 1.4s ease-out forwards;
+}
